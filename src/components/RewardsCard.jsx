@@ -11,7 +11,7 @@ export default function RewardsCard() {
     <section className="pixel-box p-space-md space-y-3" style={{ background: 'linear-gradient(135deg,#fff3c4,#d2e4ff)' }}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-pixel text-[11px] text-[#0b1c30]">🏆 {t('rewards')}</h3>
-        <span className="pixel-btn px-2 py-1 bg-white font-pixel text-[8px]">{t('level', { n: levelOf(n) })}</span>
+        <span className="pixel-btn px-2 py-1 bg-white font-pixel text-[10px]">{t('level', { n: levelOf(n) })}</span>
       </div>
       <div>
         <div className="flex justify-between font-label-md text-label-md mb-1.5"><span className="font-bold">{next ? t('next_badge', { n: next.need - n, b: t(next.key) }) : t('all_badges')}</span><span className="font-extrabold text-secondary ml-2">{n}{next ? `/${next.need}` : ''}</span></div>
@@ -20,7 +20,7 @@ export default function RewardsCard() {
       <div className="grid grid-cols-6 gap-1.5">
         {BADGES.map((b) => <div key={b.key} className="border-2 border-[#0b1c30] flex justify-center" style={{ background: n >= b.need ? b.bg : '#e5e7eb' }}><Pixel layers={BADGE_LAYERS[b.key]} size={44} gray={n < b.need} /></div>)}
       </div>
-      <Link to="/rewards" className="pixel-btn block text-center py-2.5 bg-primary-container font-pixel text-[9px] text-[#0b1c30]">{t('view_all')} ▶</Link>
+      <Link to="/rewards" className="pixel-btn block text-center py-2.5 bg-primary-container font-pixel text-[10px] text-[#0b1c30]">{t('view_all')} ▶</Link>
     </section>
   )
 }

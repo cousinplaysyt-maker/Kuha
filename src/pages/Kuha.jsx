@@ -1,156 +1,137 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
-import tarsee from '../assets/tarsee.svg'
 import { useApp } from '../lib/store.jsx'
-import { scan, ping, quality } from '../lib/measure.js'
+import { scan } from '../lib/measure.js'
+import { ago } from '../lib/measure.js'
+
+const card = 'rounded-3xl bg-surface-container-lowest p-5 shadow-sm'
 
 export default function Kuha() {
-  const { t, last, set, carrier, liveMs } = useApp()
-  const nav = useNavigate()
-  const [busy, setBusy] = useState(null)
-  const [live, setLive] = useState(false)
-  const [lp, setLp] = useState(null)
-  const r = last
-  const q = r ? quality(r.rsrp) : null
-  const pct = r ? Math.max(0, Math.min(1, (r.rsrp + 120) / 50)) : 0
-  const lat = lp?.latency ?? r?.latency
-  const jit = lp?.jitter ?? r?.jitter
-  const today = r && new Date(r.ts).toDateString() === new Date().toDateString()
+  const { t, last, set, online, mine, user, contributionsLoading, apiReady, apiConfigured } = useApp()
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
 
   const run = async () => {
     if (busy) return
-    setLive(false)
-    const res = await scan(setBusy)
-    set({ last: res })
-    setLp(null)
-    setBusy(null)
+    setError('')
+    try {
+      const result = await scan(setBusy)
+      set({ last: result })
+    } catch (issue) {
+      setError(issue.message === 'offline' ? t('scan_offline') : t('scan_error'))
+    } finally {
+      setBusy('')
+    }
   }
 
-  useEffect(() => {
-    if (!live) return
-    let stop = false
-    const tick = async () => { const p = await ping(3); if (!stop && p) setLp(p) }
-    tick()
-    const id = setInterval(tick, liveMs)
-    return () => { stop = true; clearInterval(id) }
-  }, [live, liveMs])
-
   return (
-    <div className="flex flex-col w-full px-margin pb-6 gap-y-4">
-      <div className="w-full flex items-center justify-between bg-surface-container-low rounded-2xl px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0"><Icon name="cell_tower" className="text-[18px]" /></div>
-          <span className="font-title-md text-title-md truncate">{carrier}</span>
-          {r && <span className="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-lowest text-secondary font-bold shrink-0">{r.tech}</span>}
-        </div>
-        <div className="flex items-center gap-1 text-on-surface-variant shrink-0 ml-2">
-          <Icon name="location_on" className="text-[16px] text-primary" />
-          <span className="font-body-sm text-body-sm truncate max-w-[150px]">{r ? (r.located ? (r.place ? t('near', { p: r.place }) : `${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}`) : t('loc_unknown')) : '—'}</span>
-        </div>
-      </div>
-
-      <div className="w-full bg-surface-container-lowest rounded-3xl p-4 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-primary-container via-secondary to-primary-container opacity-80" />
-        <div className="flex items-center gap-3.5">
-          <div className="w-20 h-20 rounded-2xl bg-surface-container-low flex items-center justify-center p-1 shrink-0">
-            <img alt="Tarsee" className="w-full h-full object-contain drop-shadow-md" src={tarsee} />
-          </div>
-          <div className="flex flex-col min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 mb-1">
-              <Icon name="auto_awesome" fill className="text-[16px] text-primary-container" />
-              <span className="font-label-sm text-label-sm text-primary tracking-wider uppercase font-extrabold">Tarsee</span>
-            </div>
-            <p className="font-title-md text-title-md font-bold leading-snug">“{t(q ? 'tarsee_' + q : 'tarsee_idle')}”</p>
+    <div className="grid w-full grid-cols-1 gap-4 px-margin pb-6 lg:grid-cols-2 lg:gap-6">
+      <section className={`${card} flex items-center justify-between gap-4 lg:col-span-2`}>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className={`h-3 w-3 shrink-0 rounded-full ${online ? 'bg-emerald-500' : 'bg-error'}`} />
+          <div className="min-w-0">
+            <h2 className="font-title-lg text-title-lg font-extrabold">{t('connection_title')}</h2>
+            <p className="font-body-md text-body-md text-on-surface-variant">
+              {online ? t('connection_online') : t('connection_offline')}
+            </p>
           </div>
         </div>
-      </div>
+        <span className="shrink-0 rounded-full bg-surface-container px-3 py-1 font-label-md text-label-md font-bold">
+          {online ? t('online') : t('offline')}
+        </span>
+      </section>
 
-      <div className="w-full bg-surface-container-lowest rounded-3xl p-5 shadow-md flex flex-col items-center">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container mb-3">
-          <span className="w-2 h-2 rounded-full bg-primary-container" />
-          <span className="font-label-md text-label-md uppercase tracking-wider font-extrabold">{t('status')}: {q ? `${t('q_' + q)} (${r.rsrp} dBm)` : t('no_scan')}</span>
-        </div>
-        <div className="relative w-56 h-56 flex items-center justify-center my-1">
-          <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-            <defs>
-              <linearGradient id="g1" x1="0%" x2="100%" y1="0%" y2="100%">
-                <stop offset="0%" stopColor="#2d6197" /><stop offset="50%" stopColor="#f59e0b" /><stop offset="100%" stopColor="#f59e0b" />
-              </linearGradient>
-            </defs>
-            <circle className="text-surface-container-high" cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeDasharray="1.5 4" strokeLinecap="round" strokeWidth="4" />
-            <circle className="text-surface-container" cx="50" cy="50" r="35" fill="none" stroke="currentColor" strokeWidth="8" />
-            <circle cx="50" cy="50" r="35" fill="none" stroke="url(#g1)" strokeDasharray="219.9" strokeDashoffset={219.9 * (1 - pct)} strokeLinecap="round" strokeWidth="8" style={{ transition: 'stroke-dashoffset .8s' }} />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest font-extrabold px-6">{t('rsrp_label')}</span>
-            <div className="flex items-baseline gap-0.5 my-0.5">
-              <span className="font-display-lg text-display-lg font-black tracking-tight leading-none">{r ? r.rsrp : '--'}</span>
-              <span className="font-title-lg text-title-lg text-on-surface-variant font-bold">dBm</span>
-            </div>
+      <section className={`${card} flex flex-col justify-between gap-5`}>
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-secondary">
+            <Icon name="radar" className="text-[22px]" />
+            <span className="font-label-md text-label-md font-extrabold uppercase tracking-wide">{t('scanner_title')}</span>
           </div>
+          <h1 className="font-headline-lg text-headline-lg font-extrabold">{t('scanner_heading')}</h1>
+          <p className="mt-2 max-w-prose font-body-md text-body-md text-on-surface-variant">{t('scanner_subtitle')}</p>
         </div>
-        <div className="w-full grid grid-cols-2 gap-3 mt-3">
-          <Stat icon="schedule" label={t('latency')} value={lat ?? '--'} unit="ms" />
-          <Stat icon="stacked_bar_chart" label={t('jitter')} value={jit ?? '--'} unit="ms" />
-        </div>
-        <p className="font-body-sm text-body-sm text-on-surface-variant text-center mt-3">{t('est_note')}{r?.simulated ? ' ' + t('demo_note') : ''}</p>
-      </div>
-
-      <div className="w-full flex flex-col gap-2.5 pt-1">
-        <button type="button" onClick={run} disabled={!!busy} className="w-full h-14 rounded-full bg-primary-container text-on-primary-container font-label-lg text-label-lg font-black flex items-center justify-center gap-2 shadow-lg shadow-primary-container/30 active:scale-[0.98] transition-transform">
-          <Icon name={busy ? 'refresh' : 'radar'} className={`text-[24px] ${busy ? 'animate-spin' : ''}`} />
-          <span>{busy ? t('st_' + busy) : t('scan_btn')}</span>
+        <button
+          type="button"
+          onClick={run}
+          disabled={!!busy || !online}
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-primary-container px-5 font-label-lg text-label-lg font-extrabold text-on-primary-container shadow-sm transition hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
+        >
+          <Icon name={busy ? 'progress_activity' : 'radar'} className={`text-[22px] ${busy ? 'animate-spin' : ''}`} />
+          {busy ? t(`st_${busy}`) : t('scan_btn')}
         </button>
-        <button type="button" disabled={!r} onClick={() => nav('/ambag')} className="w-full h-12 rounded-full bg-surface-container-high/60 text-secondary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 active:bg-surface-container-high disabled:opacity-50">
-          <Icon name="cloud_upload" className="text-[20px]" /><span>{t('contribute_btn')}</span>
-        </button>
-      </div>
+        {error && <p role="alert" className="rounded-xl bg-error-container px-4 py-3 font-body-md text-body-md text-on-error-container">{error}</p>}
+      </section>
 
-      <div className="w-full bg-surface-container-lowest rounded-3xl p-5 shadow-sm flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${live ? 'bg-emerald-500 animate-pulse' : 'bg-primary-container'}`} />
-            <span className="font-title-lg text-title-lg font-extrabold">{t('speed_title')}</span>
+      <section className={`${card} flex flex-col gap-4`}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-title-lg text-title-lg font-extrabold">{t('reading_title')}</h2>
+            <p className="font-body-sm text-body-sm text-on-surface-variant">{last ? ago(last.ts, t) : t('no_scan')}</p>
           </div>
-          <button type="button" onClick={() => setLive(!live)} className={`font-label-sm text-label-sm px-3 py-1 rounded-full font-bold ${live ? 'bg-emerald-100 text-emerald-700' : 'bg-secondary-fixed text-on-secondary-fixed'}`}>{live ? t('live_on') : t('go_live')}</button>
+          <Icon name="network_check" className="text-[24px] text-secondary" />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Speed icon="download" label={t('download')} value={r?.down} max={300} color="text-secondary" bar="bg-secondary" />
-          <Speed icon="upload" label={t('upload')} value={r?.up} max={100} color="text-primary" bar="bg-primary-container" />
-        </div>
-        <div className="px-3.5 py-2.5 rounded-xl bg-surface-container flex items-center justify-between">
-          <span className="font-label-sm text-label-sm text-on-surface-variant font-bold">{t('conn')}</span>
-          <span className="font-label-md text-label-md font-extrabold uppercase">{r?.net || navigator.connection?.effectiveType || t('unknown')}</span>
-        </div>
-      </div>
+        {last ? (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Metric label={t('network_type')} value={last.effectiveType || t('not_provided')} />
+              <Metric label={t('browser_downlink')} value={last.downlink == null ? t('not_provided') : `${last.downlink} Mbps`} />
+              <Metric label={t('browser_rtt')} value={last.rtt == null ? t('not_provided') : `${last.rtt} ms`} />
+              <Metric label={t('location')} value={Number.isFinite(last.lat) ? `${last.lat.toFixed(3)}, ${last.lng.toFixed(3)}` : t('not_provided')} />
+            </div>
+            {last.locationError && <p className="font-body-sm text-body-sm text-on-surface-variant">{t(`location_${last.locationError}`)}</p>}
+          </>
+        ) : (
+          <div className="flex min-h-36 flex-col items-center justify-center rounded-2xl bg-surface-container-low px-4 text-center">
+            <Icon name="sensors_off" className="mb-2 text-[30px] text-on-surface-variant" />
+            <p className="font-body-md text-body-md text-on-surface-variant">{t('scan_empty')}</p>
+          </div>
+        )}
+        <p className="rounded-xl bg-secondary-fixed/60 px-3 py-2.5 font-body-sm text-body-sm text-on-secondary-fixed">{t('browser_limit')}</p>
+      </section>
 
-      <div className="w-full bg-secondary-fixed/50 rounded-2xl p-4 flex items-center gap-3 shadow-sm">
-        <div className="w-11 h-11 rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><Icon name="wb_sunny" className="text-[24px]" /></div>
-        <div className="min-w-0">
-          <span className="font-title-md text-title-md font-extrabold block truncate">{t('quest_title')} 🚗</span>
-          <p className="font-body-sm text-body-sm text-on-surface-variant">{today ? t('quest_done') : t('quest_sub')}</p>
+      <section className={`${card} flex flex-col gap-3`}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-title-lg text-title-lg font-extrabold">{t('contribution_summary')}</h2>
+            <p className="font-body-sm text-body-sm text-on-surface-variant">{user?.name || t('guest')}</p>
+          </div>
+          <span className="rounded-xl bg-secondary-fixed px-3 py-2 font-headline-sm text-headline-sm font-extrabold text-on-secondary-fixed">
+            {contributionsLoading ? '…' : mine.length}
+          </span>
         </div>
-      </div>
+        {mine.length ? (
+          <ul className="divide-y divide-surface-container">
+            {[...mine].reverse().slice(0, 3).map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-3 py-3 font-body-sm text-body-sm">
+                <span className="font-bold">{item.carrier || t('unknown')}</span>
+                <span className="text-on-surface-variant">{item.capturedAt ? ago(new Date(item.capturedAt).getTime(), t) : ''}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-xl bg-surface-container-low px-3 py-3 font-body-sm text-body-sm text-on-surface-variant">
+            {user ? t('no_contributions') : apiReady ? t('sign_in_to_contribute') : t(apiConfigured ? 'backend_unavailable' : 'backend_missing')}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Link to="/ambag" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-secondary px-4 font-label-md text-label-md font-bold text-on-secondary">
+            <Icon name="cloud_upload" />{t('nav_ambag')}
+          </Link>
+          <Link to="/account" className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-surface-container px-4 font-label-md text-label-md font-bold text-on-surface">
+            <Icon name="person" />{user ? t('title_account') : t('sign_in')}
+          </Link>
+        </div>
+      </section>
     </div>
   )
 }
 
-function Stat({ icon, label, value, unit }) {
+function Metric({ label, value }) {
   return (
-    <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-surface-container-low text-center">
-      <div className="flex items-center gap-1 text-on-surface-variant mb-0.5"><Icon name={icon} className="text-[16px]" /><span className="font-label-md text-label-md">{label}</span></div>
-      <div className="flex items-baseline gap-1"><span className="font-headline-sm text-headline-sm font-black">{value}</span><span className="font-label-sm text-label-sm text-on-surface-variant">{unit}</span></div>
-    </div>
-  )
-}
-
-function Speed({ icon, label, value, max, color, bar }) {
-  return (
-    <div className="p-3.5 rounded-2xl bg-surface-container-low flex flex-col gap-1.5">
-      <div className={`flex items-center gap-1.5 ${color}`}><Icon name={icon} className="text-[18px]" /><span className="font-label-md text-label-md font-bold">{label}</span></div>
-      <div className="flex items-baseline gap-1"><span className="font-headline-md text-headline-md font-extrabold">{value ?? '--'}</span><span className="font-body-sm text-body-sm text-on-surface-variant font-bold">Mbps</span></div>
-      <div className="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-1"><div className={`h-full rounded-full ${bar}`} style={{ width: `${Math.min(100, ((value || 0) / max) * 100)}%` }} /></div>
+    <div className="min-w-0 rounded-2xl bg-surface-container-low p-3">
+      <div className="font-label-sm text-label-sm text-on-surface-variant">{label}</div>
+      <div className="mt-1 truncate font-title-md text-title-md font-extrabold">{value}</div>
     </div>
   )
 }

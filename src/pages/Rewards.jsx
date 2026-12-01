@@ -23,14 +23,14 @@ export default function Rewards() {
           return (
             <div key={b.key} className="pixel-box p-3 text-center" style={{ background: on ? b.bg : '#e5e7eb' }}>
               <div className="bg-white/60 border-2 border-[#0b1c30] flex justify-center"><Pixel layers={BADGE_LAYERS[b.key]} size={104} gray={!on} /></div>
-              <div className="font-pixel text-[9px] mt-3 text-[#0b1c30]">{t(b.key)}</div>
+              <div className="font-pixel text-[11px] mt-3 text-[#0b1c30]">{t(b.key)}</div>
               <div className="font-label-md text-label-md text-on-surface-variant mt-1">{t('readings_needed', { n: b.need })}</div>
-              <div className={`font-pixel text-[8px] mt-2 ${on ? 'text-emerald-700' : 'text-on-surface-variant'}`}>{on ? '★ ' + t('unlocked_label') : t('locked_more', { n: b.need - n })}</div>
+              <div className={`font-pixel text-[10px] mt-2 ${on ? 'text-emerald-700' : 'text-on-surface-variant'}`}>{on ? '★ ' + t('unlocked_label') : t('locked_more', { n: b.need - n })}</div>
             </div>
           )
         })}
       </section>
-      <p className="text-center font-pixel text-[8px] text-on-surface-variant">{t('level_up_info')}</p>
+      <p className="text-center font-pixel text-[10px] text-on-surface-variant">{t('level_up_info')}</p>
     </div>
   )
 }
