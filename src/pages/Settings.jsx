@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../lib/store.jsx'
 import { CARRIERS } from '../lib/data.js'
 
-const card = 'rounded-lg bg-surface-container-lowest p-space-md shadow-sm space-y-3'
+const card = 'rounded-2xl bg-surface-container-lowest p-space-md shadow-sm space-y-3'
 const seg = (on) => `flex-1 py-2.5 rounded-full font-label-lg font-bold transition-all ${on ? 'bg-secondary text-on-secondary shadow-sm' : 'text-on-surface-variant'}`
 
 export default function Settings() {
@@ -19,7 +19,7 @@ export default function Settings() {
     }
   }
   return (
-    <div className="px-margin space-y-space-md">
+    <div className="mx-auto w-full max-w-3xl px-margin pb-6 space-y-space-md">
       <section className={card}>
         <h3 className="font-title-md text-title-md font-bold">{t('language')}</h3>
         <div className="flex p-1 rounded-full bg-surface-container-high">

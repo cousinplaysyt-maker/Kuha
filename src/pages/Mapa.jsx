@@ -110,7 +110,7 @@ export default function Mapa() {
               <span className="truncate font-body-md text-body-md font-semibold">{t('map_overview')}</span>
               <span className="ml-auto shrink-0 rounded-full bg-secondary-fixed px-2 py-1 font-label-sm text-label-sm text-secondary">{t('map_reports')}</span>
             </div>
-            <button type="button" aria-label={t('legend')} onClick={() => setLegend(!legend)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-container-lowest/95 shadow-md">
+            <button type="button" aria-label={t('legend')} aria-expanded={legend} onClick={() => setLegend(!legend)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-container-lowest/95 shadow-md">
               <Icon name="layers" className="text-[20px]" />
             </button>
             <button type="button" aria-label={t('map_you')} onClick={locate} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container shadow-md">
@@ -163,9 +163,16 @@ export default function Mapa() {
                 {latest ? t('map_updated', { t: ago(latest, t) }) : t('no_map_data')}
               </span>
             </div>
-            <div className="flex shrink-0 flex-col items-end">
-              <span className="font-label-sm text-label-sm text-on-surface-variant">Mbps</span>
-              <span className="font-title-lg text-title-lg font-extrabold text-secondary">{average(records, 'downlinkMbps') ?? '--'}</span>
+            <div className="flex shrink-0 items-center gap-1">
+              {selected && (
+                <button type="button" aria-label={t('clear_selection') || 'Clear selected report'} onClick={() => setSelectedId(null)} className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
+                  <Icon name="close" />
+                </button>
+              )}
+              <div className="flex flex-col items-end">
+                <span className="font-label-sm text-label-sm text-on-surface-variant">Mbps</span>
+                <span className="font-title-lg text-title-lg font-extrabold text-secondary">{average(records, 'downlinkMbps') ?? '--'}</span>
+              </div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2">

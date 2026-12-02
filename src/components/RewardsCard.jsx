@@ -20,7 +20,7 @@ export default function RewardsCard() {
       <div className="grid grid-cols-6 gap-1.5">
         {BADGES.map((b) => <div key={b.key} className="border-2 border-[#0b1c30] flex justify-center" style={{ background: n >= b.need ? b.bg : '#e5e7eb' }}><Pixel layers={BADGE_LAYERS[b.key]} size={44} gray={n < b.need} /></div>)}
       </div>
-      <Link to="/rewards" className="pixel-btn block text-center py-2.5 bg-primary-container font-pixel text-[10px] text-[#0b1c30]">{t('view_all')} ▶</Link>
+      <Link to="/rewards" className="pixel-btn block min-h-11 py-3 bg-primary-container text-center font-pixel text-[10px] text-[#0b1c30]">{t('view_all')} ▶</Link>
     </section>
   )
 }

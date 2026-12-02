@@ -6,7 +6,7 @@ export default function Rewards() {
   const { t, mine } = useApp()
   const n = mine.length
   return (
-    <div className="px-margin space-y-space-md pb-6">
+    <div className="mx-auto w-full max-w-5xl px-margin space-y-space-md pb-6">
       <section className="pixel-box p-space-md flex items-center gap-4" style={{ background: 'linear-gradient(135deg,#f59e0b,#92c1fe)' }}>
         <div className="bg-white border-4 border-[#0b1c30] shrink-0 anim-hop"><Pixel layers={TARSEE_LAYERS} size={84} /></div>
         <div className="min-w-0 flex-1">

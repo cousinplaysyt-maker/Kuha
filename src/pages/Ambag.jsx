@@ -9,7 +9,7 @@ import Celebration from '../components/Celebration.jsx'
 import { ago } from '../lib/measure.js'
 
 const ENVS = [['indoor', '🏢'], ['transit', '🚗'], ['outdoor', '🌳'], ['weather', '🌧️']]
-const card = 'rounded-lg bg-surface-container-lowest p-space-md shadow-sm'
+const card = 'rounded-2xl bg-surface-container-lowest p-space-md shadow-sm'
 
 export default function Ambag() {
   const { t, last, set, contributeReading, carrier, mine, user, apiConfigured, apiReady } = useApp()
@@ -39,7 +39,7 @@ export default function Ambag() {
   }
 
   return (
-    <div className="flex flex-col w-full px-margin pb-space-xl space-y-space-md">
+    <div className="mx-auto flex w-full max-w-3xl flex-col px-margin pb-space-xl space-y-space-md">
       {cele && <Celebration n={cele} onClose={() => setCele(null)} onTrophies={() => nav('/rewards')} />}
       <section className="relative overflow-hidden rounded-lg bg-surface-container-low p-space-md shadow-sm">
         <div className="flex items-start gap-space-md">

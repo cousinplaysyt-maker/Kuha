@@ -36,7 +36,7 @@ export const DICT = {
     location_unsupported: "This browser does not support location.", "location_permission-denied": "Location permission was denied. You can scan without sharing location.", location_timeout: "Location lookup timed out. You can scan without sharing location.", location_unavailable: "Location is unavailable. You can scan without sharing location.",
     contribution_summary: "Your contributions", no_contributions: "No contributions yet.", sign_in_to_contribute: "Sign in to contribute a reading.", sign_in: "Sign in",
     map_loading: "Loading community data…", map_unavailable: "Community map service is unavailable. Try again later.",
-    retry: "Try again",
+    retry: "Try again", clear_selection: "Clear selected report",
     backend_missing: "Account and contribution services are not configured. Set VITE_API_BASE_URL to a compatible backend before using these features.",
     backend_unavailable: "Account and contribution services could not be reached. Start the Kuha API and try again.",
     contribution_failed: "The contribution could not be saved. Check your connection and try again.", submitting: "Submitting…", clear_failed: "Your contributions could not be deleted.", clear_signin: "Sign in to manage your submitted contributions.",
